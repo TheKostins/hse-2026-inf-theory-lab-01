@@ -8,9 +8,9 @@ from abc import ABC
 from typing import Any, override
 
 from ..types import SourceChar
-from .binary_utils import BinaryAlphabet, code_length, float_to_base_repr
+from .binary_porbabilistic_prefix_coder import BinaryProbabilisticPrefixCoder
+from .binary_utils import code_length, float_to_base_repr
 from .prefix_code_tree import PrefixCodeTree
-from .prefix_coder import PrefixEncoderDecoder
 
 __author__ = "Konstantin Anisimov"
 __licence__ = "BSD-3-Clause"
@@ -18,7 +18,7 @@ __version__ = "0.1.0"
 __all__ = ["AbstractShannonBinaryCoder"]
 
 
-class AbstractShannonBinaryCoder(PrefixEncoderDecoder[SourceChar, BinaryAlphabet], ABC):
+class AbstractShannonBinaryCoder(BinaryProbabilisticPrefixCoder[SourceChar], ABC):
     """
     Abstract base class for Shannon binary encoders.
 
@@ -47,18 +47,14 @@ class AbstractShannonBinaryCoder(PrefixEncoderDecoder[SourceChar, BinaryAlphabet
             ValueError: If probabilities don't sum to approximately 1.0
                        or if any probability is non-positive
         """
+        self._pre_init(probabilities)
 
-        probabilities_error = self._check_probabilities(probabilities)
-        if probabilities_error:
-            raise ValueError(probabilities_error)
-
-        self._probabilities = probabilities
         self._cumulative_probs = self._compute_cumulative_probs(probabilities)
         self._modified_cumulative = self._compute_modified_cumulative(
             cumulative_probs=self._cumulative_probs, probabilities=probabilities
         )
 
-        super().__init__(list(probabilities.keys()), list(BinaryAlphabet))
+        super().__init__(probabilities)
 
     @classmethod
     def _sort_probability_key(cls, item: tuple[SourceChar, float]) -> Any:
