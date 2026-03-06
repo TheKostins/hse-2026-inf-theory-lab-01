@@ -6,8 +6,8 @@ from collections import OrderedDict
 
 import pytest
 
+from codinglab.encoders.binary_utils import BinaryAlphabet
 from codinglab.encoders.shannon_fano_elias_binary import (
-    BinaryAlphabet,
     ShannonFanoEliasBinaryCoder,
 )
 from codinglab.interfaces import Decoder, Encoder
@@ -118,9 +118,9 @@ class TestShannonFanoEliasBinaryCoder:
             for symbol, p in probs.items():
                 expected_len = math.ceil(-math.log2(p)) + 1
                 actual_len = len(coder.code_table[symbol])
-                assert actual_len == expected_len, (
-                    f"symbol={symbol!r} p={p}: expected length {expected_len}, got {actual_len}"
-                )
+                assert (
+                    actual_len == expected_len
+                ), f"symbol={symbol!r} p={p}: expected length {expected_len}, got {actual_len}"
 
     def test_known_code_table_simple(self, simple_coder):
         """Exact codewords for the simple powers-of-two distribution."""
@@ -141,20 +141,16 @@ class TestShannonFanoEliasBinaryCoder:
                     shorter, longer = (
                         (cw_a, cw_b) if len(cw_a) <= len(cw_b) else (cw_b, cw_a)
                     )
-                    assert longer[: len(shorter)] != shorter, (
-                        f"{shorter} is a prefix of {longer}"
-                    )
+                    assert (
+                        longer[: len(shorter)] != shorter
+                    ), f"{shorter} is a prefix of {longer}"
 
     def test_lexicographic_order(self, simple_coder, hw_coder):
         """Codewords in input symbol order are lexicographically non-decreasing."""
         for coder in (simple_coder, hw_coder):
-            codeword_strings = [
-                "".join(cw) for cw in coder.code_table.values()
-            ]
+            codeword_strings = ["".join(cw) for cw in coder.code_table.values()]
             for prev, curr in zip(codeword_strings, codeword_strings[1:]):
-                assert prev <= curr, (
-                    f"Codeword order violated: {prev!r} > {curr!r}"
-                )
+                assert prev <= curr, f"Codeword order violated: {prev!r} > {curr!r}"
 
     # ------------------------------------------------------------------
     # Computed properties

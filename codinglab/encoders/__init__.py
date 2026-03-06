@@ -19,7 +19,9 @@ from .prefix_code_tree import (
     PrefixCodeTree as PrefixCodeTree,
     TreeNode as TreeNode,
 )
-from .shannon_fano_elias_binary import ShannonFanoEliasBinaryCoder as ShannonFanoEliasBinaryCoder 
+from .shannon_fano_elias_binary import (
+    ShannonFanoEliasBinaryCoder as ShannonFanoEliasBinaryCoder,
+)
 
 __all__ = [
     "IdentityEncoder",
