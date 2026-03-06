@@ -9,14 +9,14 @@ Shannon binary encoder-decoder implementation.
 __author__ = "Mikhail Mikhailov"
 __license__ = "MIT"
 __version__ = "0.1.0"
-__all__ = ["ShannonBinaryEncoder"]
+__all__ = ["ShannonBinaryCoder"]
 
 from codinglab.encoders.shannon_binary_base_encoder import AbstractShannonBinaryCoder
 
 from ..types import SourceChar
 
 
-class ShannonBinaryEncoder(AbstractShannonBinaryCoder):
+class ShannonBinaryCoder(AbstractShannonBinaryCoder):
     """
     Shannon encoder-decoder for prefix codes.
 

@@ -7,7 +7,7 @@ from collections import OrderedDict
 import pytest
 
 from codinglab.encoders.binary_utils import BinaryAlphabet
-from codinglab.encoders.shannon_binary import ShannonBinaryEncoder
+from codinglab.encoders.shannon_binary import ShannonBinaryCoder
 from codinglab.interfaces import Decoder, Encoder
 
 
@@ -18,13 +18,13 @@ class TestShannonBinaryEncoder:
     def simple_coder(self):
         """Coder with clean powers-of-two probabilities for exact assertions."""
         probs = OrderedDict([("a", 0.5), ("b", 0.25), ("c", 0.125), ("d", 0.125)])
-        return ShannonBinaryEncoder(probs)
+        return ShannonBinaryCoder(probs)
 
     @pytest.fixture
     def uniform_coder(self):
         """Coder with a second valid distribution for roundtrip tests."""
         probs = OrderedDict([("a", 0.4), ("b", 0.3), ("c", 0.2), ("d", 0.1)])
-        return ShannonBinaryEncoder(probs)
+        return ShannonBinaryCoder(probs)
 
     # ------------------------------------------------------------------
     # Initialization
@@ -39,22 +39,22 @@ class TestShannonBinaryEncoder:
         """ValueError when probabilities don't sum to approximately 1.0."""
         probs = OrderedDict([("a", 0.5), ("b", 0.3)])
         with pytest.raises(ValueError):
-            ShannonBinaryEncoder(probs)
+            ShannonBinaryCoder(probs)
 
     def test_initialization_non_positive_probability(self):
         """ValueError for zero or negative probability."""
         probs = OrderedDict([("a", 1.0), ("b", 0.0)])
         with pytest.raises(ValueError):
-            ShannonBinaryEncoder(probs)
+            ShannonBinaryCoder(probs)
 
         probs_neg = OrderedDict([("a", 1.1), ("b", -0.1)])
         with pytest.raises(ValueError):
-            ShannonBinaryEncoder(probs_neg)
+            ShannonBinaryCoder(probs_neg)
 
     def test_initialization_single_symbol(self):
         """Single-symbol edge case works without error."""
         probs = OrderedDict([("a", 1.0)])
-        coder = ShannonBinaryEncoder(probs)
+        coder = ShannonBinaryCoder(probs)
         assert coder.code_table is not None
         assert "a" in coder.code_table
 

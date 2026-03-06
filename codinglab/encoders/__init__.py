@@ -22,10 +22,14 @@ from .prefix_code_tree import (
 from .shannon_fano_elias_binary import (
     ShannonFanoEliasBinaryCoder as ShannonFanoEliasBinaryCoder,
 )
+from .shannon_binary import ShannonBinaryCoder as ShannonBinaryCoder
+from .huffman_binary_coder import HuffmanBinaryCoder as HuffmanBinaryCoder
 
 __all__ = [
     "IdentityEncoder",
     "PrefixEncoderDecoder",
     "PrefixCodeTree",
     "TreeNode",
+    "ShannonBinaryCoder",
+    "HuffmanBinaryCoder"
 ]

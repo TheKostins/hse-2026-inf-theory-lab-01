@@ -65,6 +65,8 @@ from .encoders.prefix_code_tree import (
 from .encoders.shannon_fano_elias_binary import (
     ShannonFanoEliasBinaryCoder as ShannonFanoEliasBinaryCoder,
 )
+from .encoders.shannon_binary import ShannonBinaryCoder as ShannonBinaryCoder
+from .encoders.huffman_binary_coder import HuffmanBinaryCoder as HuffmanBinaryCoder
 
 # Re-export from experiment module
 from .experiment import (
@@ -107,6 +109,8 @@ __all__ = [
     "PrefixEncoderDecoder",
     "PrefixCodeTree",
     "TreeNode",
+    "ShannonBinaryCoder",
+    "HuffmanBinaryCoder",
     # Experiment framework
     "ExperimentRunner",
     "ExperimentResult",
