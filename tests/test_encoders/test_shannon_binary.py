@@ -105,9 +105,9 @@ class TestShannonBinaryEncoder:
             for symbol, p in probs.items():
                 expected_len = math.ceil(-math.log2(p)) + 1
                 actual_len = len(coder.code_table[symbol])
-                assert actual_len == expected_len, (
-                    f"symbol={symbol!r} p={p}: expected length {expected_len}, got {actual_len}"
-                )
+                assert (
+                    actual_len == expected_len
+                ), f"symbol={symbol!r} p={p}: expected length {expected_len}, got {actual_len}"
 
     def test_known_code_table_simple(self, simple_coder):
         """Exact codewords for the simple powers-of-two distribution.
@@ -131,9 +131,9 @@ class TestShannonBinaryEncoder:
         sfe = ShannonFanoEliasBinaryCoder(probs)
 
         for sym in probs:
-            assert list(simple_coder.code_table[sym]) != list(sfe.code_table[sym]), (
-                f"Shannon and SFE codewords should differ for symbol {sym!r}"
-            )
+            assert list(simple_coder.code_table[sym]) != list(
+                sfe.code_table[sym]
+            ), f"Shannon and SFE codewords should differ for symbol {sym!r}"
 
     def test_prefix_free_property(self, simple_coder, uniform_coder):
         """No codeword is a prefix of another."""
@@ -146,9 +146,9 @@ class TestShannonBinaryEncoder:
                     shorter, longer = (
                         (cw_a, cw_b) if len(cw_a) <= len(cw_b) else (cw_b, cw_a)
                     )
-                    assert longer[: len(shorter)] != shorter, (
-                        f"{shorter} is a prefix of {longer}"
-                    )
+                    assert (
+                        longer[: len(shorter)] != shorter
+                    ), f"{shorter} is a prefix of {longer}"
 
     # ------------------------------------------------------------------
     # Computed properties

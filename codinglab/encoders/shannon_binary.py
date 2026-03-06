@@ -11,7 +11,7 @@ __license__ = "MIT"
 __version__ = "0.1.0"
 __all__ = ["ShannonBinaryCoder"]
 
-from codinglab.encoders.shannon_binary_base_encoder import AbstractShannonBinaryCoder
+from codinglab.encoders.abstract_shannon_binary import AbstractShannonBinaryCoder
 
 from ..types import SourceChar
 

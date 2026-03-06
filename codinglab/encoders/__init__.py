@@ -31,5 +31,5 @@ __all__ = [
     "PrefixCodeTree",
     "TreeNode",
     "ShannonBinaryCoder",
-    "HuffmanBinaryCoder"
+    "HuffmanBinaryCoder",
 ]

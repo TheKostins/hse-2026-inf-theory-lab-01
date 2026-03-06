@@ -1,7 +1,6 @@
 # tests/test_encoders/test_huffman_binary.py
 """Tests for the Huffman binary coder module."""
 
-import math
 from collections import OrderedDict
 
 import pytest
@@ -117,9 +116,9 @@ class TestHuffmanBinaryCoder:
                     shorter, longer = (
                         (cw_a, cw_b) if len(cw_a) <= len(cw_b) else (cw_b, cw_a)
                     )
-                    assert longer[: len(shorter)] != shorter, (
-                        f"{shorter} is a prefix of {longer}"
-                    )
+                    assert (
+                        longer[: len(shorter)] != shorter
+                    ), f"{shorter} is a prefix of {longer}"
 
     # ------------------------------------------------------------------
     # Huffman correctness: optimality
@@ -129,9 +128,13 @@ class TestHuffmanBinaryCoder:
         """Expected code length satisfies H(X) <= L < H(X) + 1 (Huffman optimality bound)."""
         for coder in (simple_coder, asymmetric_coder):
             h = coder.entropy
-            l = coder.expected_code_length
-            assert l >= h - 1e-9, f"Expected length {l} < entropy {h}"
-            assert l < h + 1.0 + 1e-9, f"Expected length {l} >= entropy + 1 ({h + 1})"
+            expected_len = coder.expected_code_length
+            assert (
+                expected_len >= h - 1e-9
+            ), f"Expected length {expected_len} < entropy {h}"
+            assert (
+                expected_len < h + 1.0 + 1e-9
+            ), f"Expected length {expected_len} >= entropy + 1 ({h + 1})"
 
     def test_achieves_entropy_for_dyadic_distribution(self, simple_coder):
         """For powers-of-two probabilities Huffman expected length equals entropy exactly."""
@@ -161,9 +164,9 @@ class TestHuffmanBinaryCoder:
         table = simple_coder.code_table
         expected_lengths = {"a": 1, "b": 2, "c": 3, "d": 3}
         for sym, expected_len in expected_lengths.items():
-            assert len(table[sym]) == expected_len, (
-                f"symbol={sym!r}: expected length {expected_len}, got {len(table[sym])}"
-            )
+            assert (
+                len(table[sym]) == expected_len
+            ), f"symbol={sym!r}: expected length {expected_len}, got {len(table[sym])}"
 
     def test_huffman_at_least_as_good_as_sfe(self, simple_coder, asymmetric_coder):
         """Huffman expected code length is <= SFE expected code length (Huffman is optimal)."""
@@ -179,9 +182,9 @@ class TestHuffmanBinaryCoder:
         ]:
             huffman = HuffmanBinaryCoder(probs)
             sfe = ShannonFanoEliasBinaryCoder(probs)
-            assert huffman.expected_code_length <= sfe.expected_code_length + 1e-9, (
-                f"Huffman L={huffman.expected_code_length} > SFE L={sfe.expected_code_length}"
-            )
+            assert (
+                huffman.expected_code_length <= sfe.expected_code_length + 1e-9
+            ), f"Huffman L={huffman.expected_code_length} > SFE L={sfe.expected_code_length}"
 
     # ------------------------------------------------------------------
     # Computed properties

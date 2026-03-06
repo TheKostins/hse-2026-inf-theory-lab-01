@@ -65,7 +65,7 @@ class HuffmanBinaryCoder(BinaryProbabilisticPrefixCoder):
     @override
     def _build_prefix_code_tree(self) -> None:
         """Build the Huffman tree based on the symbol probabilities."""
-        heap = []
+        heap: list[HuffmanNode] = []
         for symbol, prob in self._probabilities.items():
             heapq.heappush(heap, HuffmanNode(prob=prob, value=symbol))
 

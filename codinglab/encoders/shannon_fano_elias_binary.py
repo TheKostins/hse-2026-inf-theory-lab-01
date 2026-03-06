@@ -8,7 +8,7 @@ constructs prefix codes based on the cumulative distribution function.
 from typing import Any, override
 
 from ..types import SourceChar
-from .shannon_binary_base_encoder import AbstractShannonBinaryCoder
+from .abstract_shannon_binary import AbstractShannonBinaryCoder
 
 __author__ = "Konstantin Anisimov"
 __licence__ = "BSD-3-Clause"
