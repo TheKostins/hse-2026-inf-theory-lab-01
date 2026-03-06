@@ -62,6 +62,7 @@ from .encoders.prefix_code_tree import (
     PrefixCodeTree as PrefixCodeTree,
     TreeNode as TreeNode,
 )
+from .encoders.shannon_fano_elias_binary import ShannonFanoEliasBinaryCoder as ShannonFanoEliasBinaryCoder
 
 # Re-export from experiment module
 from .experiment import (
