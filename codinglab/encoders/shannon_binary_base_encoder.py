@@ -25,6 +25,10 @@ class AbstractShannonBinaryCoder(PrefixEncoderDecoder[SourceChar, BinaryAlphabet
     This class defines the interface and common functionality for Shannon binary encoders.
     Concrete implementations must provide the method to build the prefix code tree
     based on the probabilities of the source symbols.
+    Attributes:
+        _probabilities: Mapping of source symbols to their probabilities.
+        _cumulative_probs: Cumulative probabilities F(x) = Σ_{a < x} p(a) for each symbol.
+        _modified_cumulative: Cumulative probabilities used for code generation, which may be modified by subclasses.
     """
 
     def __init__(
