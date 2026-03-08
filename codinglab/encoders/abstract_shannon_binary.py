@@ -5,11 +5,11 @@ which serves as a base for Shannon binary encoders.
 
 import math
 from abc import ABC
-from typing import Any, Mapping, override
+from typing import Any, Mapping
 
 from ..types import SourceChar
 from ._probabilistic_metrics import coding_efficiency, expected_code_length
-from .__binary_utils import BinaryAlphabet, float_to_base_repr
+from .binary_symbols import BinaryAlphabet, float_to_base_repr
 from .prefix_code_tree import PrefixCodeTree
 from .prefix_coder import PrefixEncoderDecoder
 from .probability_model import ProbabilityModel
@@ -124,7 +124,6 @@ class AbstractShannonBinaryCoder(PrefixEncoderDecoder[SourceChar, BinaryAlphabet
         """
         return cumulative_probs
 
-    @override
     def _build_prefix_code_tree(self) -> None:
         """
         Build the prefix code tree from the modified cumulative probabilities.
