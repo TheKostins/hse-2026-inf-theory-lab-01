@@ -34,6 +34,70 @@ A very small epsilon achieves this without excluding them from the tree.
 """
 
 
+def _pad_ngram(ngram: tuple[SourceChar, ...], n: int) -> tuple[SourceChar | None, ...]:
+    """Pad the given n-gram with None sentinels to length n."""
+    return ngram + (None,) * (n - len(ngram))
+
+
+def _strip_padding(message: Sequence[SourceChar | None]) -> Sequence[SourceChar]:
+    """Strip trailing None sentinels from the decoded message."""
+    return [symbol for symbol in message if symbol is not None]
+
+
+def _calculate_full_ngram_probabilities(
+    symbol_probs: Mapping[SourceChar, float], n: int
+) -> dict[tuple[SourceChar | None, ...], float]:
+    """Compute n-gram probabilities from individual symbol probabilities."""
+    ngram_probs: dict[tuple[SourceChar | None, ...], float] = {}
+    for ngram in product(symbol_probs.keys(), repeat=n):
+        prob = 1.0
+        for symbol in ngram:
+            prob *= symbol_probs[symbol]
+        ngram_probs[ngram] = prob
+    return ngram_probs
+
+
+def _calculate_backpadded_ngram_probabilities(
+    symbol_probs: Mapping[SourceChar, float], n: int
+) -> dict[tuple[SourceChar | None, ...], float]:
+    """Compute probabilities for all padded n-grams."""
+    ngram_probs: dict[tuple[SourceChar | None, ...], float] = {}
+    for num_pads in range(1, n):
+        prefix_len = n - num_pads
+        for prefix in product(symbol_probs.keys(), repeat=prefix_len):
+            ngram_probs[_pad_ngram(prefix, n)] = _PAD_EPSILON
+    return ngram_probs
+
+
+def _normalize_probabilities(
+    probs: dict[tuple[SourceChar | None, ...], float],
+) -> dict[tuple[SourceChar | None, ...], float]:
+    """Normalize probabilities to sum to 1.0."""
+    total = sum(probs.values())
+    return {k: v / total for k, v in probs.items()}
+
+
+def _calculate_ngram_alphabet(
+    symbol_probs: Mapping[SourceChar, float], n: int
+) -> dict[tuple[SourceChar | None, ...], float]:
+    """Compute the full n-gram alphabet and their probabilities."""
+    ngram_probs = _calculate_full_ngram_probabilities(symbol_probs, n)
+    backpadded_probs = _calculate_backpadded_ngram_probabilities(symbol_probs, n)
+    ngram_probs.update(backpadded_probs)
+    return _normalize_probabilities(ngram_probs)
+
+
+def _partition_message_into_ngrams(
+    message: Sequence[SourceChar], n: int
+) -> list[tuple[SourceChar, ...]]:
+    """Partition the message into n-grams, padding the final one if necessary."""
+    ngrams: list[tuple] = [tuple(message[i : i + n]) for i in range(0, len(message), n)]
+    if ngrams and len(ngrams[-1]) < n:
+        last = ngrams[-1]
+        ngrams[-1] = _pad_ngram(last, n)
+    return ngrams
+
+
 class HuffmanNGramBinaryCoder(
     Encoder[SourceChar, BinaryAlphabet],
     Decoder[SourceChar, BinaryAlphabet],
@@ -74,28 +138,15 @@ class HuffmanNGramBinaryCoder(
         Raises:
             ValueError: If ``probabilities`` does not define a valid distribution.
         """
-        ProbabilityModel(probabilities)  # validate input before computing n-grams
+        # Initialize the base probability model to validate the input distribution.
+        ProbabilityModel(probabilities)
         self._ngram_size = n
-        ngram_probabilities: dict[tuple, float] = {}
 
-        for ngram in product(probabilities.keys(), repeat=n):
-            ngram_prob = 1.0
-            for symbol in ngram:
-                ngram_prob *= probabilities[symbol]
-            ngram_probabilities[ngram] = ngram_prob
-
-        # Padded n-grams: all symbol prefixes of length 1..(n-1) with trailing None padding
-        for num_pads in range(1, n):
-            prefix_len = n - num_pads
-            for prefix in product(probabilities.keys(), repeat=prefix_len):
-                ngram_probabilities[prefix + (None,) * num_pads] = _PAD_EPSILON
-
-        # Normalize so probabilities sum to exactly 1.0 (required by ProbabilityModel)
-        total = sum(ngram_probabilities.values())
-        ngram_probabilities = {k: v / total for k, v in ngram_probabilities.items()}
-
-        self._huffman_coder: HuffmanBinaryCoder[tuple] = HuffmanBinaryCoder(
-            ngram_probabilities
+        ngram_probabilities: dict[tuple[SourceChar | None, ...], float] = (
+            _calculate_ngram_alphabet(probabilities, n)
+        )
+        self._huffman_coder: HuffmanBinaryCoder[tuple[SourceChar | None, ...]] = (
+            HuffmanBinaryCoder(ngram_probabilities)
         )
 
     def encode(self, message: Sequence[SourceChar]) -> Sequence[BinaryAlphabet]:
@@ -112,13 +163,9 @@ class HuffmanNGramBinaryCoder(
             Flat sequence of :class:`BinaryAlphabet` symbols representing the
             concatenated Huffman codewords for all n-grams.
         """
-        ngrams: list[tuple] = [
-            tuple(message[i : i + self._ngram_size])
-            for i in range(0, len(message), self._ngram_size)
-        ]
-        if ngrams and len(ngrams[-1]) < self._ngram_size:
-            last = ngrams[-1]
-            ngrams[-1] = last + (None,) * (self._ngram_size - len(last))
+        ngrams: list[tuple[SourceChar | None, ...]] = _partition_message_into_ngrams(
+            message, self._ngram_size
+        )
         encoded_ngrams = self._huffman_coder.encode(ngrams)
         return encoded_ngrams
 
@@ -137,12 +184,10 @@ class HuffmanNGramBinaryCoder(
             Recovered source symbol sequence (without padding).
         """
         ngrams = self._huffman_coder.decode(encoded)
-        decoded_message: list[SourceChar] = []
+        decoded_message: list[SourceChar | None] = []
         for ngram in ngrams:
             decoded_message.extend(ngram)
-        while decoded_message and decoded_message[-1] is None:
-            decoded_message.pop()
-        return decoded_message
+        return _strip_padding(decoded_message)
 
     @property
     def code_table(self) -> Optional[dict[SourceChar, Sequence[BinaryAlphabet]]]:

@@ -200,9 +200,9 @@ class TestHuffmanNGramBinaryCoder:
         for key in coder._huffman_coder.code_table:
             if None in key:
                 first_none = key.index(None)
-                assert all(s is None for s in key[first_none:]), (
-                    f"Non-trailing None in n-gram key {key}"
-                )
+                assert all(
+                    s is None for s in key[first_none:]
+                ), f"Non-trailing None in n-gram key {key}"
 
     def test_different_length_messages_decode_independently(self, dyadic_coder_n2):
         """Messages with the same prefix but different lengths decode independently."""
@@ -239,9 +239,9 @@ class TestHuffmanNGramBinaryCoder:
         for coder, probs, n in cases:
             h = _entropy(probs)
             l_per_sym = coder._huffman_coder.expected_code_length / n
-            assert l_per_sym < h + 1.0 / n + 1e-6, (
-                f"L_n/n={l_per_sym:.6f} >= H(X)+1/n={h + 1 / n:.6f}"
-            )
+            assert (
+                l_per_sym < h + 1.0 / n + 1e-6
+            ), f"L_n/n={l_per_sym:.6f} >= H(X)+1/n={h + 1 / n:.6f}"
 
     def test_ngram_more_efficient_than_single_symbol(self):
         """n-gram coding has lower or equal per-symbol redundancy than single-symbol coding."""
@@ -251,9 +251,9 @@ class TestHuffmanNGramBinaryCoder:
         ngram = HuffmanNGramBinaryCoder(probs, n=n)
         l_single = single.expected_code_length
         l_ngram_per_sym = ngram._huffman_coder.expected_code_length / n
-        assert l_ngram_per_sym <= l_single + 1e-6, (
-            f"n-gram L/n={l_ngram_per_sym:.4f} > single-symbol L={l_single:.4f}"
-        )
+        assert (
+            l_ngram_per_sym <= l_single + 1e-6
+        ), f"n-gram L/n={l_ngram_per_sym:.4f} > single-symbol L={l_single:.4f}"
 
     def test_dyadic_achieves_near_entropy_with_n2(self, dyadic_coder_n2):
         """For dyadic source, n=2 n-gram Huffman achieves per-symbol length very close to entropy.
