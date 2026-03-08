@@ -5,6 +5,7 @@ This module implements the Shannon-Fano-Elias coding algorithm, which
 constructs prefix codes based on the cumulative distribution function.
 """
 
+import math
 from typing import Any, override
 
 from ..types import SourceChar
@@ -86,3 +87,8 @@ class ShannonFanoEliasBinaryCoder(AbstractShannonBinaryCoder):
             modified_cumulative[sym] = prob + probabilities[sym] / 2
 
         return modified_cumulative
+
+    @classmethod
+    @override
+    def _code_length(cls, prob: float) -> int:
+        return math.ceil(-math.log2(prob)) + 1

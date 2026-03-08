@@ -91,7 +91,7 @@ class TestShannonBinaryEncoder:
     # ------------------------------------------------------------------
 
     def test_code_lengths_match_formula(self, simple_coder, uniform_coder):
-        """For each symbol, len(codeword) == ceil(-log2(p)) + 1."""
+        """For each symbol, len(codeword) == ceil(-log2(p))."""
         for coder, probs in [
             (
                 simple_coder,
@@ -103,7 +103,7 @@ class TestShannonBinaryEncoder:
             ),
         ]:
             for symbol, p in probs.items():
-                expected_len = math.ceil(-math.log2(p)) + 1
+                expected_len = math.ceil(-math.log2(p))
                 actual_len = len(coder.code_table[symbol])
                 assert (
                     actual_len == expected_len
@@ -113,13 +113,13 @@ class TestShannonBinaryEncoder:
         """Exact codewords for the simple powers-of-two distribution.
 
         Shannon uses F(x) = cumulative probability (not shifted by p(x)/2 as in SFE).
-        F(a)=0.0→'00', F(b)=0.5→'100', F(c)=0.75→'1100', F(d)=0.875→'1110'.
+        F(a)=0.0→'0', F(b)=0.5→'10', F(c)=0.75→'110', F(d)=0.875→'111'.
         """
         table = simple_coder.code_table
-        assert list(table["a"]) == ["0", "0"]
-        assert list(table["b"]) == ["1", "0", "0"]
-        assert list(table["c"]) == ["1", "1", "0", "0"]
-        assert list(table["d"]) == ["1", "1", "1", "0"]
+        assert list(table["a"]) == ["0"]
+        assert list(table["b"]) == ["1", "0"]
+        assert list(table["c"]) == ["1", "1", "0"]
+        assert list(table["d"]) == ["1", "1", "1"]
 
     def test_codewords_differ_from_sfe(self, simple_coder):
         """Shannon codewords use plain cumulative F(x), not the SFE midpoint F̄(x)."""
@@ -159,12 +159,12 @@ class TestShannonBinaryEncoder:
         assert abs(simple_coder.entropy - 1.75) < 1e-9
 
     def test_expected_code_length(self, simple_coder):
-        """Expected code length for simple_coder: 0.5*2 + 0.25*3 + 0.125*4 + 0.125*4 = 2.75."""
-        assert simple_coder.expected_code_length == pytest.approx(2.75)
+        """Expected code length for simple_coder: 0.5*1 + 0.25*2 + 0.125*3 + 0.125*3 = 1.75."""
+        assert simple_coder.expected_code_length == pytest.approx(1.75)
 
     def test_coding_efficiency(self, simple_coder):
         """Coding efficiency for simple_coder is entropy / expected_code_length."""
-        expected = 1.75 / 2.75
+        expected = 1.75 / 1.75
         assert abs(simple_coder.coding_efficiency - expected) < 1e-9
 
     def test_coding_efficiency_bounds(self, simple_coder, uniform_coder):
@@ -178,15 +178,15 @@ class TestShannonBinaryEncoder:
 
     def test_encode_basic(self, simple_coder):
         """Encoding a known sequence produces the expected BinaryAlphabet list."""
-        # a → "00", b → "100"
+        # a → "0", b → "10"
         result = simple_coder.encode(["a", "b"])
-        assert result == ["0", "0", "1", "0", "0"]
+        assert result == ["0", "1", "0"]
         for sym in result:
             assert sym in (BinaryAlphabet.zero, BinaryAlphabet.one)
 
     def test_decode_basic(self, simple_coder):
         """Decoding the encoded sequence from test_encode_basic returns original symbols."""
-        decoded = simple_coder.decode(["0", "0", "1", "0", "0"])
+        decoded = simple_coder.decode(["0", "1", "0"])
         assert list(decoded) == ["a", "b"]
 
     def test_encode_decode_roundtrip(self, simple_coder, uniform_coder):

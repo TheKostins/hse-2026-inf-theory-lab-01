@@ -9,7 +9,7 @@ from typing import Any, override
 
 from ..types import SourceChar
 from .binary_porbabilistic_prefix_coder import BinaryProbabilisticPrefixCoder
-from .binary_utils import code_length, float_to_base_repr
+from .binary_utils import float_to_base_repr
 from .prefix_code_tree import PrefixCodeTree
 
 __author__ = "Konstantin Anisimov"
@@ -147,59 +147,31 @@ class AbstractShannonBinaryCoder(BinaryProbabilisticPrefixCoder[SourceChar], ABC
         Build the prefix code tree from the modified cumulative probabilities.
 
         For each symbol, computes its codeword as the binary representation of
-        modified cumulative probability  truncated to l(x) = ⌈-log₂(p(x))⌉ + 1 bits,
-        then inserts it into the prefix code tree.
+        modified cumulative probability truncated to the number of bits returned
+        by _code_length(), then inserts it into the prefix code tree.
         Finally builds the encode/decode lookup table.
         """
         self._tree = PrefixCodeTree()
 
         for sym, mod_prob in self._modified_cumulative.items():
-            code_len = code_length(self._probabilities[sym])
+            code_len = self._code_length(self._probabilities[sym])
             code = float_to_base_repr(mod_prob, 2, code_len)
             self._tree.insert_code(code=code, symbol=sym)
 
         self._build_table_from_tree()
 
-    @property
-    def expected_code_length(self) -> float:
+    @classmethod
+    def _code_length(cls, prob: float) -> int:
         """
-        Calculate the expected code length.
+        Compute the default Shannon code length for a symbol.
+
+        Subclasses can override this when they use a different rule, such as
+        Shannon-Fano-Elias.
+
+        Args:
+            prob: Symbol probability p(x), must be in (0, 1].
 
         Returns:
-            Expected number of channel symbols per source symbol,
-            weighted by symbol probabilities
+            Code length l(x) = ⌈-log₂(p(x))⌉
         """
-        if not self._code_table:
-            return 0.0
-
-        total = 0.0
-        for sym, prob in self._probabilities.items():
-            total += prob * len(self._code_table[sym])
-        return total
-
-    @property
-    def entropy(self) -> float:
-        """
-        Calculate the Shannon entropy of the source.
-
-        Returns:
-            Shannon entropy in bits (for binary channel)
-        """
-        h = 0.0
-        for prob in self._probabilities.values():
-            h -= prob * math.log2(prob)
-        return h
-
-    @property
-    def coding_efficiency(self) -> float:
-        """
-        Calculate the coding efficiency.
-
-        Returns:
-            Ratio of entropy to expected code length,
-            representing how close the code is to optimal
-        """
-        expected_len = self.expected_code_length
-        if expected_len == 0:
-            return 0.0
-        return self.entropy / expected_len
+        return math.ceil(-math.log2(prob))

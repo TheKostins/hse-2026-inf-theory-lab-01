@@ -2,6 +2,7 @@
 Shannon binary encoder-decoder implementation.
 """
 
+
 # Module metadata
 # This impl is taken from the seminar materials, so we keep the original author and license
 # Also because of that no tests needed, since i trust the author
