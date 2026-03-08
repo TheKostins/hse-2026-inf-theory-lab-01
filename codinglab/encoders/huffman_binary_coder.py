@@ -13,7 +13,7 @@ __all__ = ["HuffmanBinaryCoder"]
 
 from dataclasses import dataclass
 import heapq
-from typing import Mapping, override
+from typing import Mapping
 
 from codinglab.encoders._probabilistic_metrics import (
     coding_efficiency,
@@ -22,7 +22,7 @@ from codinglab.encoders._probabilistic_metrics import (
 from codinglab.encoders.prefix_code_tree import PrefixCodeTree, TreeNode
 from codinglab.types import ChannelChar, SourceChar
 
-from .__binary_utils import BinaryAlphabet
+from .binary_symbols import BinaryAlphabet
 from .prefix_coder import PrefixEncoderDecoder
 from .probability_model import ProbabilityModel
 
@@ -67,7 +67,6 @@ class HuffmanBinaryCoder(PrefixEncoderDecoder[SourceChar, BinaryAlphabet]):
             channel_alphabet=list(BinaryAlphabet),
         )
 
-    @override
     def _build_prefix_code_tree(self) -> None:
         """Build the Huffman tree based on the symbol probabilities."""
         heap: list[HuffmanNode] = []

@@ -6,7 +6,7 @@ from collections import OrderedDict
 
 import pytest
 
-from codinglab.encoders.__binary_utils import BinaryAlphabet
+from codinglab.encoders.binary_symbols import BinaryAlphabet
 from codinglab.encoders.shannon_binary import ShannonBinaryCoder
 from codinglab.interfaces import Decoder, Encoder
 
