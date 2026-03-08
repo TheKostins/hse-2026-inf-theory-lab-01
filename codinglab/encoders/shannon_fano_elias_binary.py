@@ -6,7 +6,7 @@ constructs prefix codes based on the cumulative distribution function.
 """
 
 import math
-from typing import Any, override
+from typing import Any, Mapping, override
 
 from ..types import SourceChar
 from .abstract_shannon_binary import AbstractShannonBinaryCoder
@@ -65,7 +65,7 @@ class ShannonFanoEliasBinaryCoder(AbstractShannonBinaryCoder):
     def _compute_modified_cumulative(
         cls,
         cumulative_probs: dict[SourceChar, float],
-        probabilities: dict[SourceChar, float],
+        probabilities: Mapping[SourceChar, float],
     ) -> dict[SourceChar, float]:
         """
         Compute the modified cumulative probability F̄(x) = F(x) + p(x)/2 for each symbol.

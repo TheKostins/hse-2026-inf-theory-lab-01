@@ -5,12 +5,14 @@ which serves as a base for Shannon binary encoders.
 
 import math
 from abc import ABC
-from typing import Any, override
+from typing import Any, Mapping, override
 
 from ..types import SourceChar
-from .binary_porbabilistic_prefix_coder import BinaryProbabilisticPrefixCoder
-from .binary_utils import float_to_base_repr
+from ._probabilistic_metrics import coding_efficiency, expected_code_length
+from .__binary_utils import BinaryAlphabet, float_to_base_repr
 from .prefix_code_tree import PrefixCodeTree
+from .prefix_coder import PrefixEncoderDecoder
+from .probability_model import ProbabilityModel
 
 __author__ = "Konstantin Anisimov"
 __licence__ = "BSD-3-Clause"
@@ -18,7 +20,7 @@ __version__ = "0.1.0"
 __all__ = ["AbstractShannonBinaryCoder"]
 
 
-class AbstractShannonBinaryCoder(BinaryProbabilisticPrefixCoder[SourceChar], ABC):
+class AbstractShannonBinaryCoder(PrefixEncoderDecoder[SourceChar, BinaryAlphabet], ABC):
     """
     Abstract base class for Shannon binary encoders.
 
@@ -33,7 +35,7 @@ class AbstractShannonBinaryCoder(BinaryProbabilisticPrefixCoder[SourceChar], ABC
 
     def __init__(
         self,
-        probabilities: dict[SourceChar, float],
+        probabilities: Mapping[SourceChar, float],
     ) -> None:
         """
         Initialize the encoder with symbol probabilities.
@@ -47,14 +49,19 @@ class AbstractShannonBinaryCoder(BinaryProbabilisticPrefixCoder[SourceChar], ABC
             ValueError: If probabilities don't sum to approximately 1.0
                        or if any probability is non-positive
         """
-        self._pre_init(probabilities)
+        self._model = ProbabilityModel(probabilities)
+        self._probabilities = self._model.probabilities
 
-        self._cumulative_probs = self._compute_cumulative_probs(probabilities)
+        self._cumulative_probs = self._compute_cumulative_probs(self._probabilities)
         self._modified_cumulative = self._compute_modified_cumulative(
-            cumulative_probs=self._cumulative_probs, probabilities=probabilities
+            cumulative_probs=self._cumulative_probs,
+            probabilities=self._probabilities,
         )
 
-        super().__init__(probabilities)
+        super().__init__(
+            source_alphabet=self._model.alphabet,
+            channel_alphabet=list(BinaryAlphabet),
+        )
 
     @classmethod
     def _sort_probability_key(cls, item: tuple[SourceChar, float]) -> Any:
@@ -74,32 +81,8 @@ class AbstractShannonBinaryCoder(BinaryProbabilisticPrefixCoder[SourceChar], ABC
         return -item[1], item[0]
 
     @classmethod
-    def _check_probabilities(cls, probabilities: dict[SourceChar, float]) -> str | None:
-        """
-        Checks if valid probabilities given
-
-        Args:
-            probabilities: Ordered dictionary mapping source symbols to their
-                           probabilities (must sum to 1.0). The order determines
-                           the cumulative probability calculation.
-        Returns:
-            None: If probabilities are valid
-            str error: Otherwise
-        """
-        prob_sum = 0.0
-        for sym, prob in probabilities.items():
-            if prob <= 0:
-                return f"Probability of {sym} is {prob}, which is non-positive"
-            prob_sum += prob
-
-        if not math.isclose(prob_sum, 1.0):
-            return "Probabilities must add up to 1"
-
-        return None
-
-    @classmethod
     def _compute_cumulative_probs(
-        cls, probabilities: dict[SourceChar, float]
+        cls, probabilities: Mapping[SourceChar, float]
     ) -> dict[SourceChar, float]:
         """
         Compute the cumulative probability F(x) = Σ_{a < x} p(a) for each symbol.
@@ -130,7 +113,7 @@ class AbstractShannonBinaryCoder(BinaryProbabilisticPrefixCoder[SourceChar], ABC
     def _compute_modified_cumulative(
         cls,
         cumulative_probs: dict[SourceChar, float],
-        probabilities: dict[SourceChar, float],  # pyright: ignore[reportUnusedParameter]
+        probabilities: Mapping[SourceChar, float],  # pyright: ignore[reportUnusedParameter]
     ) -> dict[SourceChar, float]:
         """
         Abstract method to compute the cumulative probabilities for the source symbols.
@@ -175,3 +158,23 @@ class AbstractShannonBinaryCoder(BinaryProbabilisticPrefixCoder[SourceChar], ABC
             Code length l(x) = ⌈-log₂(p(x))⌉
         """
         return math.ceil(-math.log2(prob))
+
+    @property
+    def model(self) -> ProbabilityModel[SourceChar]:
+        """Probability model used to build the code."""
+        return self._model
+
+    @property
+    def entropy(self) -> float:
+        """Shannon entropy of the source."""
+        return self._model.entropy
+
+    @property
+    def expected_code_length(self) -> float:
+        """Expected number of channel symbols per source symbol."""
+        return expected_code_length(self._probabilities, self._code_table)
+
+    @property
+    def coding_efficiency(self) -> float:
+        """Ratio of entropy to expected code length."""
+        return coding_efficiency(self.entropy, self.expected_code_length)

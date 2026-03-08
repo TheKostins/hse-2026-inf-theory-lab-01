@@ -62,6 +62,7 @@ from .encoders.prefix_code_tree import (
     PrefixCodeTree as PrefixCodeTree,
     TreeNode as TreeNode,
 )
+from .encoders.probability_model import ProbabilityModel as ProbabilityModel
 from .encoders.shannon_fano_elias_binary import (
     ShannonFanoEliasBinaryCoder as ShannonFanoEliasBinaryCoder,
 )
@@ -109,6 +110,7 @@ __all__ = [
     "PrefixEncoderDecoder",
     "PrefixCodeTree",
     "TreeNode",
+    "ProbabilityModel",
     "ShannonBinaryCoder",
     "HuffmanBinaryCoder",
     # Experiment framework

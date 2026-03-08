@@ -12,14 +12,19 @@ __all__ = ["HuffmanBinaryCoder"]
 
 
 from dataclasses import dataclass
-from typing import override
 import heapq
+from typing import Mapping, override
 
-from codinglab.encoders.prefix_code_tree import TreeNode, PrefixCodeTree
+from codinglab.encoders._probabilistic_metrics import (
+    coding_efficiency,
+    expected_code_length,
+)
+from codinglab.encoders.prefix_code_tree import PrefixCodeTree, TreeNode
 from codinglab.types import ChannelChar, SourceChar
-from .binary_utils import BinaryAlphabet
 
-from .binary_porbabilistic_prefix_coder import BinaryProbabilisticPrefixCoder
+from .__binary_utils import BinaryAlphabet
+from .prefix_coder import PrefixEncoderDecoder
+from .probability_model import ProbabilityModel
 
 
 @dataclass(kw_only=True)
@@ -32,25 +37,21 @@ class HuffmanNode(TreeNode[ChannelChar, SourceChar]):
         return self.prob < other.prob
 
 
-class HuffmanBinaryCoder(BinaryProbabilisticPrefixCoder):
+class HuffmanBinaryCoder(PrefixEncoderDecoder[SourceChar, BinaryAlphabet]):
     """
     Huffman binary prefix coder.
 
     Builds an optimal prefix code by greedily merging the two least-probable
-    symbols into a single node until a single root remains.  The expected
-    code length L satisfies H(X) ≤ L < H(X) + 1, where H(X) is the Shannon
-    entropy of the source.  For dyadic distributions (probabilities that are
+    symbols into a single node until a single root remains. The expected
+    code length L satisfies H(X) <= L < H(X) + 1, where H(X) is the Shannon
+    entropy of the source. For dyadic distributions (probabilities that are
     exact powers of two), the bound is tight: L = H(X).
-
-    Attributes:
-        _probabilities: Ordered mapping of source symbols to their probabilities.
-        _tree: The prefix code tree used for decoding.
-        _code_table: Mapping of source symbols to their binary codewords.
     """
 
-    def __init__(self, probabilities: dict[SourceChar, float]) -> None:
+    def __init__(self, probabilities: Mapping[SourceChar, float]) -> None:
         """
         Initialize the Huffman binary coder with symbol probabilities.
+
         Args:
             probabilities: Ordered dictionary mapping source symbols to their
                            probabilities (must sum to 1.0).
@@ -59,8 +60,12 @@ class HuffmanBinaryCoder(BinaryProbabilisticPrefixCoder):
             ValueError: If probabilities don't sum to approximately 1.0
                         and if any probability is non-positive
         """
-        self._pre_init(probabilities)
-        super().__init__(probabilities)
+        self._model = ProbabilityModel(probabilities)
+        self._probabilities = self._model.probabilities
+        super().__init__(
+            source_alphabet=self._model.alphabet,
+            channel_alphabet=list(BinaryAlphabet),
+        )
 
     @override
     def _build_prefix_code_tree(self) -> None:
@@ -82,3 +87,23 @@ class HuffmanBinaryCoder(BinaryProbabilisticPrefixCoder):
         root_huffman_node = heap[0]
         self._tree = PrefixCodeTree(root=root_huffman_node)
         self._build_table_from_tree()
+
+    @property
+    def model(self) -> ProbabilityModel[SourceChar]:
+        """Probability model used to build the code."""
+        return self._model
+
+    @property
+    def entropy(self) -> float:
+        """Shannon entropy of the source."""
+        return self._model.entropy
+
+    @property
+    def expected_code_length(self) -> float:
+        """Expected number of channel symbols per source symbol."""
+        return expected_code_length(self._probabilities, self._code_table)
+
+    @property
+    def coding_efficiency(self) -> float:
+        """Ratio of entropy to expected code length."""
+        return coding_efficiency(self.entropy, self.expected_code_length)

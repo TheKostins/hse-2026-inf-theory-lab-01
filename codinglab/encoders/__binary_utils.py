@@ -1,23 +1,9 @@
-import math
 from enum import StrEnum
 
 
 class BinaryAlphabet(StrEnum):
     zero = "0"
     one = "1"
-
-
-def code_length(prob: float) -> int:
-    """
-    Compute the Shannon-Fano-Elias code length for a symbol with given probability.
-
-    Args:
-        prob: Symbol probability p(x), must be in (0, 1].
-
-    Returns:
-        Code length l(x) = ⌈-log₂(p(x))⌉ + 1
-    """
-    return math.ceil(-math.log2(prob)) + 1
 
 
 def float_to_base_repr(p: float, base: int, precision: int) -> list[BinaryAlphabet]:
