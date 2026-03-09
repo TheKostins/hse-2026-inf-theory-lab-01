@@ -217,9 +217,7 @@ class HuffmanNGramBinaryCoder(
     @property
     def coding_efficiency_per_symbol(self) -> float:
         """Ratio of per-symbol entropy to per-symbol expected code length."""
-        return (
-            self.source_entropy_per_symbol / self.expected_code_length_per_symbol
-        )
+        return self.source_entropy_per_symbol / self.expected_code_length_per_symbol
 
     @property
     def codetable_entry_count(self) -> int:
@@ -227,5 +225,3 @@ class HuffmanNGramBinaryCoder(
         if self._huffman_coder._code_table is None:
             return 0
         return len(self._huffman_coder._code_table)
-
-    

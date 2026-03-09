@@ -27,6 +27,8 @@ dependencies = [
   "tqdm>=4.67.3,<5",
 ]
 
+scripts.precommit = "pre_commit.main:main"
+
 [tool.poetry]
 package-mode = true
 name = "codinglab"

@@ -25,7 +25,9 @@ from .shannon_fano_elias_binary import (
 )
 from .shannon_binary import ShannonBinaryCoder as ShannonBinaryCoder
 from .huffman_binary_coder import HuffmanBinaryCoder as HuffmanBinaryCoder
-from .huffman_n_gram_binary_coder import HuffmanNGramBinaryCoder as HuffmanNGramBinaryCoder
+from .huffman_n_gram_binary_coder import (
+    HuffmanNGramBinaryCoder as HuffmanNGramBinaryCoder,
+)
 
 __all__ = [
     "IdentityEncoder",
