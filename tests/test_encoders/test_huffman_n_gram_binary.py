@@ -98,6 +98,30 @@ class TestHuffmanNGramBinaryCoder:
         assert asymmetric_coder_n2.code_table is None
         assert two_symbol_coder_n3.code_table is None
 
+    def test_ngram_entropy_is_block_entropy(self, dyadic_coder_n2):
+        """ngram_entropy reports entropy in bits per n-gram."""
+        probs = {"a": 0.5, "b": 0.25, "c": 0.125, "d": 0.125}
+        assert dyadic_coder_n2.ngram_entropy == pytest.approx(
+            2 * _entropy(probs), abs=0.01
+        )
+
+    def test_source_entropy_per_symbol_matches_symbol_entropy(self, dyadic_coder_n2):
+        """source_entropy_per_symbol matches the underlying source entropy."""
+        probs = {"a": 0.5, "b": 0.25, "c": 0.125, "d": 0.125}
+        assert dyadic_coder_n2.source_entropy_per_symbol == pytest.approx(
+            _entropy(probs), abs=0.01
+        )
+
+    def test_coding_efficiency_per_symbol_is_bounded(self, dyadic_coder_n2):
+        """Per-symbol coding efficiency stays within the usual bounds."""
+        assert 0 < dyadic_coder_n2.coding_efficiency_per_symbol <= 1.0 + 1e-9
+
+    def test_codebook_entry_count_matches_internal_table(self, two_symbol_coder_n3):
+        """Public entry-count accessor matches the internal Huffman table size."""
+        assert two_symbol_coder_n3.codebook_entry_count == len(
+            two_symbol_coder_n3._huffman_coder.code_table
+        )
+
     # ------------------------------------------------------------------
     # Encode / decode — divisible length
     # ------------------------------------------------------------------
@@ -180,7 +204,7 @@ class TestHuffmanNGramBinaryCoder:
         message = ["a"] * 500 + ["b"] * 250 + ["c"] * 125 + ["d"] * 125
         encoded = dyadic_coder_n2.encode(message)
         actual_rate = len(encoded) / len(message)
-        expected_rate = dyadic_coder_n2._huffman_coder.expected_code_length / 2
+        expected_rate = dyadic_coder_n2.expected_code_length_per_symbol
         assert actual_rate == pytest.approx(expected_rate, rel=0.05)
 
     # ------------------------------------------------------------------
@@ -225,7 +249,7 @@ class TestHuffmanNGramBinaryCoder:
         ]
         for coder, probs, n in cases:
             h = _entropy(probs)
-            l_per_sym = coder._huffman_coder.expected_code_length / n
+            l_per_sym = coder.expected_code_length_per_symbol
             assert l_per_sym >= h - 1e-6, f"L_n/n={l_per_sym:.6f} < H(X)={h:.6f}"
 
     def test_per_symbol_length_below_entropy_plus_one_over_n(
@@ -238,7 +262,7 @@ class TestHuffmanNGramBinaryCoder:
         ]
         for coder, probs, n in cases:
             h = _entropy(probs)
-            l_per_sym = coder._huffman_coder.expected_code_length / n
+            l_per_sym = coder.expected_code_length_per_symbol
             assert (
                 l_per_sym < h + 1.0 / n + 1e-6
             ), f"L_n/n={l_per_sym:.6f} >= H(X)+1/n={h + 1 / n:.6f}"
@@ -250,7 +274,7 @@ class TestHuffmanNGramBinaryCoder:
         single = HuffmanBinaryCoder(probs)
         ngram = HuffmanNGramBinaryCoder(probs, n=n)
         l_single = single.expected_code_length
-        l_ngram_per_sym = ngram._huffman_coder.expected_code_length / n
+        l_ngram_per_sym = ngram.expected_code_length_per_symbol
         assert (
             l_ngram_per_sym <= l_single + 1e-6
         ), f"n-gram L/n={l_ngram_per_sym:.4f} > single-symbol L={l_single:.4f}"
@@ -264,5 +288,13 @@ class TestHuffmanNGramBinaryCoder:
         """
         probs = {"a": 0.5, "b": 0.25, "c": 0.125, "d": 0.125}
         h = _entropy(probs)
-        l_per_sym = dyadic_coder_n2._huffman_coder.expected_code_length / 2
+        l_per_sym = dyadic_coder_n2.expected_code_length_per_symbol
         assert l_per_sym == pytest.approx(h, abs=0.01)
+
+    def test_per_symbol_redundancy_regression_uniform_binary_n6(self):
+        """Per-symbol redundancy stays non-negative for a binary uniform source."""
+        coder = HuffmanNGramBinaryCoder({"a": 0.5, "b": 0.5}, n=6)
+        redundancy = (
+            coder.expected_code_length_per_symbol - coder.source_entropy_per_symbol
+        )
+        assert redundancy >= -1e-9

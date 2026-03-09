@@ -68,6 +68,7 @@ from .encoders.shannon_fano_elias_binary import (
 )
 from .encoders.shannon_binary import ShannonBinaryCoder as ShannonBinaryCoder
 from .encoders.huffman_binary_coder import HuffmanBinaryCoder as HuffmanBinaryCoder
+from .encoders.huffman_n_gram_binary_coder import HuffmanNGramBinaryCoder as HuffmanNGramBinaryCoder
 
 # Re-export from experiment module
 from .experiment import (
@@ -113,6 +114,7 @@ __all__ = [
     "ProbabilityModel",
     "ShannonBinaryCoder",
     "HuffmanBinaryCoder",
+    "HuffmanNGramBinaryCoder",
     # Experiment framework
     "ExperimentRunner",
     "ExperimentResult",

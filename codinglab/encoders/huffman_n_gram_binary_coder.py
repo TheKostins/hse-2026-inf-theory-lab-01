@@ -198,3 +198,34 @@ class HuffmanNGramBinaryCoder(
         to individual source symbols.
         """
         return None
+
+    @property
+    def ngram_entropy(self) -> float:
+        """Shannon entropy of the n-gram source in bits per n-gram."""
+        return self._huffman_coder.entropy
+
+    @property
+    def source_entropy_per_symbol(self) -> float:
+        """Shannon entropy of the original source in bits per source symbol."""
+        return self.ngram_entropy / self._ngram_size
+
+    @property
+    def expected_code_length_per_symbol(self) -> float:
+        """Expected number of channel symbols per source symbol."""
+        return self._huffman_coder.expected_code_length / self._ngram_size
+
+    @property
+    def coding_efficiency_per_symbol(self) -> float:
+        """Ratio of per-symbol entropy to per-symbol expected code length."""
+        return (
+            self.source_entropy_per_symbol / self.expected_code_length_per_symbol
+        )
+
+    @property
+    def codetable_entry_count(self) -> int:
+        """Number of n-gram codewords in the internal Huffman codetable."""
+        if self._huffman_coder._code_table is None:
+            return 0
+        return len(self._huffman_coder._code_table)
+
+    
